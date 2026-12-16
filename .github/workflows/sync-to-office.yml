@@ -1,0 +1,32 @@
+name: Sync CMS to Office Repository
+
+on:
+  push:
+    branches:
+      - main
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: cms-office-sync
+  cancel-in-progress: false
+
+jobs:
+  sync:
+    if: github.repository == 'Sandun963/CMS'
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+
+      - name: Push to Office Repository
+        env:
+          B_REPO_TOKEN: ${{ secrets.B_REPO_TOKEN }}
+        run: |
+          git push "https://x-access-token:${B_REPO_TOKEN}@github.com/ICTUNITWP/CMS.git" HEAD:refs/heads/main
