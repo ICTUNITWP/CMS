@@ -15,6 +15,7 @@ concurrency:
 
 jobs:
   sync:
+  if: github.repository == 'Sandun963/CMS'
     runs-on: ubuntu-latest
 
     steps:
