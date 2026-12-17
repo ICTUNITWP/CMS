@@ -11,7 +11,17 @@
             Escalated Cases
         </h4>
         <a
-            href="{{ route('escalations.summary.pdf') }}"
+            href="{{ route(
+                'escalations.summary.pdf',
+                request()->only([
+                    'q',
+                    'status',
+                    'floor_id',
+                    'division_id',
+                    'date_from',
+                    'date_to',
+                ])
+            ) }}"
             class="btn btn-danger"
         >
             <i class="bi bi-file-earmark-pdf me-1"></i>
