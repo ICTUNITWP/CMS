@@ -277,6 +277,38 @@ class EscalationController extends Controller
 
 
     /**
+     * Update whether an escalated case has been received.
+     */
+    public function toggleReceived(
+        Request $request,
+        Escalation $escalation
+    ) {
+        $user = Auth::user();
+
+        abort_unless(
+            $user->canManageEscalations(),
+            403
+        );
+
+        $data = $request->validate([
+            'received' => [
+                'required',
+                'boolean',
+            ],
+        ]);
+
+        $escalation->update([
+            'received' => (bool) $data['received'],
+        ]);
+
+        return response()->json([
+            'success' => true,
+            'received' => (bool) $escalation->received,
+        ]);
+    }
+
+
+    /**
      * Generate the formal escalation report as PDF.
      *
      * The report can only be generated after the

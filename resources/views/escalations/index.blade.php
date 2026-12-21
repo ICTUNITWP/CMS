@@ -191,6 +191,7 @@
                             <th>Forwarded By</th>
                             <th>Forwarded Date</th>
                             <th>Status</th>
+                            <th class="text-center align-middle">Received</th>
                             <th>Action</th>
                         </tr>
                     </thead>
@@ -228,6 +229,17 @@
                                         Reviewed
                                     </span>
                                 @endif
+                            </td>
+                            <td class="text-center align-middle">
+                                <div class="d-flex justify-content-center align-items-center">
+                                    <input
+                                        type="checkbox"
+                                        class="form-check-input m-0 escalation-received-checkbox"
+                                        data-update-url="{{ route('escalations.received', $escalation) }}"
+                                        aria-label="Received for {{ $breakdown->request_number }}"
+                                        @checked($escalation->received)
+                                    >
+                                </div>
                             </td>
                             <td>
                                 <a
@@ -331,6 +343,41 @@ document.addEventListener(
         if (floorSelect.value) {
             loadDivisions(floorSelect.value, selectedDivisionId);
         }
+
+        const csrfToken = @json(csrf_token());
+        document.querySelectorAll('.escalation-received-checkbox').forEach(function (checkbox) {
+            checkbox.addEventListener('change', async function () {
+                const nextState = checkbox.checked;
+                checkbox.disabled = true;
+
+                try {
+                    const response = await fetch(checkbox.dataset.updateUrl, {
+                        method: 'POST',
+                        headers: {
+                            'Accept': 'application/json',
+                            'Content-Type': 'application/json',
+                            'X-CSRF-TOKEN': csrfToken,
+                        },
+                        body: JSON.stringify({
+                            received: nextState,
+                        }),
+                    });
+
+                    if (!response.ok) {
+                        throw new Error('Unable to update received status.');
+                    }
+
+                    const result = await response.json();
+                    checkbox.checked = Boolean(result.received);
+                } catch (error) {
+                    console.error('Received status update error:', error);
+                    checkbox.checked = !nextState;
+                    alert('Unable to update received status. Please try again.');
+                } finally {
+                    checkbox.disabled = false;
+                }
+            });
+        });
     }
 );
 </script>

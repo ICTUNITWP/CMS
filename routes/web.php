@@ -355,6 +355,11 @@ Route::middleware('role:administrator,assign_officer')
             [EscalationController::class, 'decide']
         )->name('escalations.decide');
 
+        Route::post(
+            '/escalations/{escalation}/received',
+            [EscalationController::class, 'toggleReceived']
+        )->name('escalations.received');
+
         Route::get(
             '/escalations/{escalation}/formal-report/pdf',
             [EscalationController::class, 'exportFormalReport']

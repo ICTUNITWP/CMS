@@ -113,6 +113,9 @@ class BreakdownRequestController extends Controller
                     $officerQuery->where(
                         'technical_officer_id',
                         $user->id
+                    )->where(
+                        'hidden_from_officer',
+                        false
                     );
 
                 }
@@ -963,6 +966,9 @@ class BreakdownRequestController extends Controller
                             $officerQuery->where(
                                 'technical_officer_id',
                                 $user->id
+                            )->where(
+                                'hidden_from_officer',
+                                false
                             );
 
                         }

@@ -30,6 +30,7 @@ class NotificationService
                     'technical_officer_id',
                     $user->id
                 )
+                ->where('hidden_from_officer', false)
                 ->whereIn(
                     'status',
                     [

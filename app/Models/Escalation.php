@@ -12,6 +12,7 @@ class Escalation extends Model
         'trigger_type',
         'reason',
         'status',
+        'received',
         'admin_decision',
         'admin_remarks',
         'reviewed_by',
@@ -22,6 +23,7 @@ class Escalation extends Model
     protected function casts(): array
     {
         return [
+            'received' => 'boolean',
             'forwarded_at' => 'datetime',
             'reviewed_at' => 'datetime',
         ];
