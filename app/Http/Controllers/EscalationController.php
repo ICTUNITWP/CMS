@@ -5,6 +5,7 @@ namespace App\Http\Controllers;
 use App\Models\ActivityLog;
 use App\Models\BreakdownRequest;
 use App\Models\Escalation;
+use App\Models\Floor;
 use Barryvdh\DomPDF\Facade\Pdf;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
@@ -130,31 +131,38 @@ class EscalationController extends Controller
 
 
     /**
-     * IT Administrator - Escalated Cases list.
+     * IT Administrator / Assign Officer - Escalated Cases list.
      */
-    public function index()
+    public function index(Request $request)
     {
         $user = Auth::user();
-
         abort_unless(
             $user->canManageEscalations(),
             403
         );
-
-        $escalations = Escalation::with([
+        $query = Escalation::with([
             'breakdownRequest.floor',
             'breakdownRequest.division',
             'breakdownRequest.areaLocation',
             'breakdownRequest.category',
             'forwardedBy',
             'reviewedBy',
-        ])
-            ->latest('forwarded_at')
-            ->get();
+        ]);
+        $this->applyEscalationFilters($query, $request);
 
+        $escalations = $query->get();
+        $floors = Floor::where(
+                'is_active',
+                true
+            )
+            ->orderBy('id')
+            ->get();
         return view(
             'escalations.index',
-            compact('escalations')
+            compact(
+                'escalations',
+                'floors'
+            )
         );
     }
 
@@ -426,7 +434,7 @@ class EscalationController extends Controller
     /**
      * Export a summary of all escalated cases as PDF.
      */
-    public function exportSummaryPdf()
+    public function exportSummaryPdf(Request $request)
     {
         $user = Auth::user();
 
@@ -441,13 +449,15 @@ class EscalationController extends Controller
         |--------------------------------------------------------------------------
         */
 
-        $escalations = Escalation::with([
+        $query = Escalation::with([
             'breakdownRequest.division',
             'breakdownRequest.category',
             'breakdownRequest.assignments.officerAssignments.workReport',
-        ])
-            ->latest('forwarded_at')
-            ->get();
+        ]);
+
+        $this->applyEscalationFilters($query, $request);
+
+        $escalations = $query->get();
 
         /*
         |--------------------------------------------------------------------------
@@ -515,6 +525,56 @@ class EscalationController extends Controller
             now()->format('Y-m-d') .
             '.pdf'
         );
+    }
+
+    private function applyEscalationFilters($query, Request $request)
+    {
+        if ($request->filled('status')) {
+            $query->where('status', $request->status);
+        }
+
+        if (
+            $request->filled('date_from')
+            && preg_match('/^\d{4}-\d{2}-\d{2}$/', $request->date_from)
+        ) {
+            $query->whereDate('forwarded_at', '>=', $request->date_from);
+        }
+
+        if (
+            $request->filled('date_to')
+            && preg_match('/^\d{4}-\d{2}-\d{2}$/', $request->date_to)
+        ) {
+            $query->whereDate('forwarded_at', '<=', $request->date_to);
+        }
+
+        if (
+            $request->filled('floor_id')
+            || $request->filled('division_id')
+            || $request->filled('q')
+        ) {
+            $query->whereHas(
+                'breakdownRequest',
+                function ($breakdownQuery) use ($request) {
+                    if ($request->filled('floor_id')) {
+                        $breakdownQuery->where('floor_id', $request->floor_id);
+                    }
+
+                    if ($request->filled('division_id')) {
+                        $breakdownQuery->where('division_id', $request->division_id);
+                    }
+
+                    if ($request->filled('q')) {
+                        $search = $request->q;
+                        $breakdownQuery->where(function ($where) use ($search) {
+                            $where->where('request_number', 'like', "%{$search}%")
+                                ->orWhere('title', 'like', "%{$search}%");
+                        });
+                    }
+                }
+            );
+        }
+
+        $query->latest('forwarded_at');
     }
     
 }
