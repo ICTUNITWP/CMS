@@ -8,6 +8,7 @@ use App\Models\BreakdownRequest;
 use App\Models\OfficerAssignment;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
+use Illuminate\Support\Facades\DB;
 use App\Services\NewJobEmailService;
 
 class OfficerAssignmentController extends Controller
@@ -49,40 +50,59 @@ class OfficerAssignmentController extends Controller
          * - the person receiving/managing the request
          * - the person assigning the technician
          */
-        $assignment = Assignment::create([
-            'request_id' => $breakdownRequest->id,
+        $officerAssignment = DB::transaction(function () use (
+            $breakdownRequest,
+            $user,
+            $data
+        ) {
+            // Hide any previous officer assignments for this request so prior
+            // technicians no longer see it once reassigned, while the newly
+            // assigned technician gets a visible active assignment.
+            OfficerAssignment::whereHas(
+                'assignment',
+                fn ($query) => $query->where('request_id', $breakdownRequest->id)
+            )->update([
+                'hidden_from_officer' => true,
+            ]);
 
-            // There is no IT Head assignment anymore,
-            // therefore store the current Assign Officer.
-            'assigned_by' => $user->id,
+            $assignment = Assignment::create([
+                'request_id' => $breakdownRequest->id,
 
-            'assign_officer_id' => $user->id,
-            'note' => $data['note'] ?? null,
-            'assigned_at' => now(),
-            'status' => 'Forwarded',
-        ]);
+                // There is no IT Head assignment anymore,
+                // therefore store the current Assign Officer.
+                'assigned_by' => $user->id,
 
-        $officerAssignment = OfficerAssignment::create([
-            'assignment_id' => $assignment->id,
-            'technical_officer_id' => $data['technical_officer_id'],
-            'assigned_by' => $user->id,
-            'due_date' => $data['due_date'],
-            'note' => $data['note'] ?? null,
-            'assigned_at' => now(),
-            'status' => 'Pending',
-        ]);
+                'assign_officer_id' => $user->id,
+                'note' => $data['note'] ?? null,
+                'assigned_at' => now(),
+                'status' => 'Forwarded',
+            ]);
 
-        $breakdownRequest->update([
-            'assigned_to' => $data['technical_officer_id'],
-            'status' => 'Assigned',
-        ]);
+            $officerAssignment = OfficerAssignment::create([
+                'assignment_id' => $assignment->id,
+                'technical_officer_id' => $data['technical_officer_id'],
+                'assigned_by' => $user->id,
+                'due_date' => $data['due_date'],
+                'note' => $data['note'] ?? null,
+                'assigned_at' => now(),
+                'status' => 'Pending',
+                'hidden_from_officer' => false,
+            ]);
 
-        ActivityLog::log(
-            $breakdownRequest->id,
-            $user->id,
-            'Assigned to Technical Officer',
-            $officerAssignment->technicalOfficer->name ?? null
-        );
+            $breakdownRequest->update([
+                'assigned_to' => $data['technical_officer_id'],
+                'status' => 'Assigned',
+            ]);
+
+            ActivityLog::log(
+                $breakdownRequest->id,
+                $user->id,
+                'Assigned to Technical Officer',
+                $officerAssignment->technicalOfficer->name ?? null
+            );
+
+            return $officerAssignment;
+        });
 
         /*
         |--------------------------------------------------------------------------

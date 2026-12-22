@@ -157,7 +157,8 @@ class DashboardController extends Controller
         $jobs = \App\Models\OfficerAssignment::with([
             'assignment.request.division'
         ])
-            ->where('technical_officer_id', $user->id);
+            ->where('technical_officer_id', $user->id)
+            ->where('hidden_from_officer', false);
 
         $counts = [
             'my_jobs' => (clone $jobs)->count(),

@@ -8,12 +8,16 @@ class OfficerAssignment extends Model
 {
     protected $fillable = [
         'assignment_id', 'technical_officer_id', 'assigned_by',
-        'due_date', 'note', 'assigned_at', 'status',
+        'due_date', 'note', 'assigned_at', 'status', 'hidden_from_officer',
     ];
 
     protected function casts(): array
     {
-        return ['assigned_at' => 'datetime', 'due_date' => 'date'];
+        return [
+            'assigned_at' => 'datetime',
+            'due_date' => 'date',
+            'hidden_from_officer' => 'boolean',
+        ];
     }
 
     public function assignment()
