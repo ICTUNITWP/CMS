@@ -69,6 +69,83 @@
             margin-top: var(--navbar-height);
         }
 
+        /* System Administrator - Yellow / Gold */
+        .sidebar-system-admin {
+            background: linear-gradient(
+                180deg,
+                #ca8a04 0%,
+                #eab308 100%
+            );
+            border-right: 1px solid rgba(113, 63, 18, 0.22);
+        }
+
+        .sidebar-system-admin .sidebar-brand {
+            border-bottom: 1px solid rgba(31, 26, 6, 0.16);
+        }
+
+        .sidebar-system-admin .nav-link {
+            color: rgba(28, 25, 23, 0.88);
+            border-left: 3px solid transparent;
+            border-radius: 6px;
+            padding: 0.6rem 0.9rem;
+            font-weight: 600;
+            letter-spacing: 0.01em;
+        }
+
+        .sidebar-system-admin .nav-link:hover {
+            color: #111827;
+            background: rgba(255, 255, 255, 0.26);
+            border-left-color: rgba(113, 63, 18, 0.55);
+        }
+
+        .sidebar-system-admin .nav-link.active {
+            color: #111827;
+            background: rgba(255, 255, 255, 0.42);
+            border-left: 3px solid #713f12;
+            font-weight: 700;
+            box-shadow: 0 2px 6px rgba(113, 63, 18, 0.18);
+        }
+
+        body.theme-system-admin {
+            background: #f8f6ee;
+            color: #1c1917;
+        }
+
+        body.theme-system-admin .navbar-top {
+            background: #fffdf7;
+            border-bottom: 2px solid #eab308;
+            box-shadow: 0 2px 6px rgba(113, 63, 18, 0.08);
+        }
+
+        body.theme-system-admin .navbar-datetime,
+        body.theme-system-admin .navbar-date-divider {
+            color: #57534e;
+        }
+
+        body.theme-system-admin .sysadmin-role-badge {
+            background: #eab308 !important;
+            color: #1c1917 !important;
+            border-color: #ca8a04 !important;
+        }
+
+        body.theme-system-admin .sysadmin-user-label {
+            color: #1c1917 !important;
+        }
+
+        body.theme-system-admin .sysadmin-page-header {
+            padding-bottom: 0.75rem;
+            margin-bottom: 1.5rem;
+            border-bottom: 2px solid #e7dcb6;
+        }
+
+        body.theme-system-admin .sysadmin-page-title {
+            color: #1c1917;
+            font-weight: 700;
+            letter-spacing: 0.01em;
+            padding-left: 0.75rem;
+            border-left: 4px solid #eab308;
+        }
+
         /* Super Admin */
         .sidebar-superadmin {
             background: linear-gradient(
@@ -286,41 +363,42 @@
 
 
 
-<body>
+@php
+    $isSystemAdmin = auth()->check() && auth()->user()->isSystemAdmin();
+    $sidebarClass = 'sidebar-admin';
+
+    if (auth()->check()) {
+
+        if ($isSystemAdmin) {
+
+            $sidebarClass = 'sidebar-system-admin';
+
+        } elseif (auth()->user()->isSuperAdmin()) {
+
+            $sidebarClass = 'sidebar-superadmin';
+
+        } elseif (auth()->user()->isAdministrator()) {
+
+            $sidebarClass = 'sidebar-admin';
+
+        } elseif (auth()->user()->isAssignOfficer()) {
+
+            $sidebarClass = 'sidebar-assign';
+
+        } elseif (auth()->user()->isTechnicalOfficer()) {
+
+            $sidebarClass = 'sidebar-technical';
+
+        } elseif (auth()->user()->isMinistryUser()) {
+
+            $sidebarClass = 'sidebar-ministry';
+        }
+    }
+@endphp
+
+<body class="{{ $isSystemAdmin ? 'theme-system-admin' : '' }}">
 
 <div class="d-flex">
-
-    {{-- ====================================================== --}}
-    {{-- DETERMINE SIDEBAR COLOR --}}
-    {{-- ====================================================== --}}
-
-    @php
-        $sidebarClass = 'sidebar-admin';
-
-        if (auth()->check()) {
-
-            if (auth()->user()->isSuperAdmin()) {
-
-                $sidebarClass = 'sidebar-superadmin';
-
-            } elseif (auth()->user()->isAdministrator()) {
-
-                $sidebarClass = 'sidebar-admin';
-
-            } elseif (auth()->user()->isAssignOfficer()) {
-
-                $sidebarClass = 'sidebar-assign';
-
-            } elseif (auth()->user()->isTechnicalOfficer()) {
-
-                $sidebarClass = 'sidebar-technical';
-
-            } elseif (auth()->user()->isMinistryUser()) {
-
-                $sidebarClass = 'sidebar-ministry';
-            }
-        }
-    @endphp
 
 
     {{-- ====================================================== --}}
@@ -343,6 +421,50 @@
 
 
         <ul class="nav nav-pills flex-column gap-1">
+
+            @if($isSystemAdmin)
+
+                {{-- ====================================================== --}}
+                {{-- SYSTEM ADMINISTRATOR (ONLY ANALYSIS & BACKUP) --}}
+                {{-- ====================================================== --}}
+
+                <li class="nav-item">
+
+                    <a
+                        class="nav-link
+                        {{ request()->routeIs('system-admin.analysis')
+                            ? 'active'
+                            : '' }}"
+                        href="{{ route('system-admin.analysis') }}"
+                    >
+
+                        <i class="bi bi-graph-up me-2"></i>
+
+                        Analysis
+
+                    </a>
+
+                </li>
+
+                <li class="nav-item">
+
+                    <a
+                        class="nav-link
+                        {{ request()->routeIs('system-admin.backup')
+                            ? 'active'
+                            : '' }}"
+                        href="{{ route('system-admin.backup') }}"
+                    >
+
+                        <i class="bi bi-hdd-stack me-2"></i>
+
+                        Backup
+
+                    </a>
+
+                </li>
+
+            @else
 
             {{-- Dashboard --}}
 
@@ -628,6 +750,8 @@
                 @endif
 
             @endauth
+
+            @endif
 
         </ul>
 
@@ -1140,7 +1264,7 @@
                     {{-- CURRENT USER --}}
                     {{-- ================================================== --}}
 
-                    <span class="text-muted small">
+                    <span class="text-muted small {{ $isSystemAdmin ? 'sysadmin-user-label' : '' }}">
 
                         <i
                             class="bi bi-person-circle me-1"
@@ -1153,7 +1277,8 @@
                                    bg-light
                                    text-dark
                                    border
-                                   ms-1"
+                                   ms-1
+                                   {{ $isSystemAdmin ? 'sysadmin-role-badge' : '' }}"
                         >
 
                             {{ auth()->user()->role->name }}
