@@ -11,6 +11,7 @@ class RoleSeeder extends Seeder
     {
         $roles = [
             ['name' => 'Super Admin', 'code' => 'sup_admin'],
+            ['name' => 'System Administrator', 'code' => 'system_admin'],
             ['name' => 'Administrator', 'code' => 'administrator'],
             ['name' => 'Assign Officer', 'code' => 'assign_officer'],
             ['name' => 'Technical Officer', 'code' => 'technical_officer'],

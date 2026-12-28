@@ -14,6 +14,7 @@ class UserSeeder extends Seeder
     {
         // Get fixed roles
         $superAdmin = Role::where('code', 'sup_admin')->firstOrFail();
+        $systemAdmin = Role::where('code', 'system_admin')->firstOrFail();
         $administrator = Role::where('code', 'administrator')->firstOrFail();
         $assignOfficer = Role::where('code', 'assign_officer')->firstOrFail();
         $techOfficer = Role::where('code', 'technical_officer')->firstOrFail();
@@ -38,6 +39,22 @@ class UserSeeder extends Seeder
                 'username' => 'superadmin',
                 'password' => $password,
                 'role_id' => $superAdmin->id,
+                'is_active' => true,
+            ]
+        );
+
+        /*
+        |--------------------------------------------------------------------------
+        | System Administrator
+        |--------------------------------------------------------------------------
+        */
+        User::updateOrCreate(
+            ['email' => 'systemadmin@example.com'],
+            [
+                'name' => 'System Administrator',
+                'username' => 'systemadmin',
+                'password' => $password,
+                'role_id' => $systemAdmin->id,
                 'is_active' => true,
             ]
         );

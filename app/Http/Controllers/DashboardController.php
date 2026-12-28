@@ -14,6 +14,7 @@ class DashboardController extends Controller
 
         return match ($user->role->code) {
             'sup_admin' => $this->superAdminDashboard(),
+            'system_admin' => redirect()->route('system-admin.analysis'),
             'administrator' => $this->administratorDashboard(),
             'assign_officer' => $this->assignOfficerDashboard($user),
             'technical_officer' => $this->technicalOfficerDashboard($user),

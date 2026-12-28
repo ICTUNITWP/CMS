@@ -59,6 +59,11 @@ class User extends Authenticatable
         return $this->role?->code === 'sup_admin';
     }
 
+    public function isSystemAdmin(): bool
+    {
+        return $this->role?->code === Role::SYSTEM_ADMIN;
+    }
+
     public function isAdministrator(): bool
     {
         return $this->role?->code === Role::ADMINISTRATOR;

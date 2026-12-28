@@ -10,6 +10,7 @@ use App\Http\Controllers\LocationController;
 use App\Http\Controllers\NotificationReadController;
 use App\Http\Controllers\OfficerAssignmentController;
 use App\Http\Controllers\ReportController;
+use App\Http\Controllers\SystemAdminController;
 use App\Http\Controllers\UserController;
 use App\Http\Controllers\WorkReportController;
 use Illuminate\Support\Facades\Route;
@@ -324,6 +325,35 @@ Route::middleware('role:administrator')->group(function () {
     )->name('reports.export.pdf');
 
 });
+
+
+/*
+|--------------------------------------------------------------------------
+| System Administrator
+|--------------------------------------------------------------------------
+*/
+
+Route::middleware('role:system_admin')
+    ->prefix('system-admin')
+    ->name('system-admin.')
+    ->group(function () {
+
+        Route::get(
+            '/analysis',
+            [SystemAdminController::class, 'analysis']
+        )->name('analysis');
+
+        Route::get(
+            '/analysis/export/pdf',
+            [SystemAdminController::class, 'exportPdf']
+        )->name('analysis.export.pdf');
+
+        Route::get(
+            '/backup',
+            [SystemAdminController::class, 'backup']
+        )->name('backup');
+
+    });
 
 
 /*
